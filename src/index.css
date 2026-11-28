@@ -729,11 +729,11 @@ body.p5-sub-active #p5-slash {
   display: none;
   background-repeat: no-repeat;
   background-position: 0 0;
-  background-image: url("/p5/cursors/normal.png");
+  background-image: url("/p5/cursors/normal.webp");
   margin: -3px 0 0 -4px;
 }
 #p5-cursor.link {
-  background-image: url("/p5/cursors/link.png");
+  background-image: url("/p5/cursors/link.webp");
   margin: -6px 0 0 -6px;
 }
 

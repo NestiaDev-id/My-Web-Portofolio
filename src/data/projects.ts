@@ -17,7 +17,7 @@ export const projects: Project[] = [
     category: "Web Dev",
     description:
       "A robust authentication system providing security features such as CSRF, token-based authentication, refresh tokens, rate limiting, sliding sessions, IP blocking, and Argon2 encryption.",
-    image: "/gambar1.jpeg",
+    image: "/gambar1.webp",
     status: "Completed",
     github: "https://github.com/NestiaDev-id/Auth-Defense-System",
     demo: "#",
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     category: "Machine Learning",
     description:
       "A forecasting model that utilizes the Holt-Winter method, optimized using Genetic Algorithms, to predict time series data with improved accuracy.",
-    image: "/gambar2.png",
+    image: "/gambar2.webp",
     status: "Completed",
     github:
       "https://github.com/NestiaDev-id/Optimization-Holt-winter-using-Genetic-algorithm",

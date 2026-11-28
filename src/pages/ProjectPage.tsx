@@ -75,6 +75,7 @@ function ProjectCard({
             src={project.image}
             alt={project.title}
             loading="lazy"
+            decoding="async"
             onLoad={() => setImageState("ready")}
             onError={() => setImageState("error")}
             className={`transition-opacity duration-300 ${

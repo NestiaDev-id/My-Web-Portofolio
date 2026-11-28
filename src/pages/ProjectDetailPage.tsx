@@ -5,26 +5,37 @@ import { motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
-import mermaid from "mermaid";
 
-// Initialize mermaid
-mermaid.initialize({
-  startOnLoad: true,
-  theme: "dark",
-  securityLevel: "loose",
-  fontFamily: "inherit",
-});
+let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
+function loadMermaid() {
+  if (!mermaidPromise) {
+    mermaidPromise = import("mermaid").then((mod) => {
+      mod.default.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        securityLevel: "loose",
+        fontFamily: "inherit",
+      });
+      return mod.default;
+    });
+  }
+  return mermaidPromise;
+}
 
 const Mermaid = ({ chart }: { chart: string }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (ref.current) {
-      // Clear previous content
+    let cancelled = false;
+    loadMermaid().then(async (mermaid) => {
+      if (cancelled || !ref.current) return;
       ref.current.removeAttribute("data-processed");
-      ref.current.innerHTML = chart;
-      mermaid.contentLoaded();
-    }
+      ref.current.textContent = chart;
+      await mermaid.run({ nodes: [ref.current] });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [chart]);
 
   return (

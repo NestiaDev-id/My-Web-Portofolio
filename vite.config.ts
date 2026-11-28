@@ -27,6 +27,14 @@ export default defineConfig(({ mode }) => {
     },
   },
   server: {
+    watch: {
+      ignored: [
+        "**/llm-service/**",
+        "**/api/**",
+        "**/docs/**",
+        "**/public/vtuber_chara/**",
+      ],
+    },
     proxy: {
       "/api": {
         target: "http://localhost:3000",

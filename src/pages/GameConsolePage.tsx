@@ -314,7 +314,8 @@ const GameConsolePage: React.FC = () => {
               navigate("/");
             }}
           >
-            ESC · Back
+            <span className="hidden md:inline">ESC · Back</span>
+            <span className="md:hidden">← Back</span>
           </button>
         </div>
 
@@ -396,20 +397,32 @@ const GameConsolePage: React.FC = () => {
                 <p className="border-b border-dashed border-black/30 pb-2">
                   Nyalakan saklar{" "}
                   <span className="font-heavy-block text-p5-red">POWER</span> di atas
-                  atau tekan tombol <span className="font-heavy-block text-black">START</span>.
-                  Gunakan tombol virtual di layar atau keyboard.
+                  atau tekan tombol <span className="font-heavy-block text-black">START</span>.{" "}
+                  {isMobile
+                    ? "Gunakan tombol virtual di layar sentuh."
+                    : "Gunakan tombol virtual di layar atau keyboard."}
                 </p>
 
                 {/* Control Mappings */}
                 <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { label: "D-PAD", key: "↑↓←→ / WASD" },
-                    { label: "TOMBOL A", key: "Interaksi / Space" },
-                    { label: "TOMBOL B", key: "Lari / Shift / Esc" },
-                    { label: "START", key: "Jeda (Pause) / Enter" },
-                    { label: "SELECT", key: "Bip Audio / Mute" },
-                    { label: "POWER", key: "Saklar Daya ON/OFF" },
-                  ].map((c, i) => (
+                  {(isMobile
+                    ? [
+                        { label: "D-PAD", key: "Gerak Karakter" },
+                        { label: "TOMBOL A", key: "Interaksi / OK" },
+                        { label: "TOMBOL B", key: "Lari / Batal" },
+                        { label: "START", key: "Jeda (Pause)" },
+                        { label: "SELECT", key: "Bip Audio / Mute" },
+                        { label: "POWER", key: "Saklar Daya ON/OFF" },
+                      ]
+                    : [
+                        { label: "D-PAD", key: "↑↓←→ / WASD" },
+                        { label: "TOMBOL A", key: "Interaksi / Space" },
+                        { label: "TOMBOL B", key: "Lari / Shift / Esc" },
+                        { label: "START", key: "Jeda (Pause) / Enter" },
+                        { label: "SELECT", key: "Bip Audio / Mute" },
+                        { label: "POWER", key: "Saklar Daya ON/OFF" },
+                      ]
+                  ).map((c, i) => (
                     <div
                       key={i}
                       className="flex justify-between items-center bg-yellow-50 px-2 py-1.5 border-2 border-black paper-shadow-sm"

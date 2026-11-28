@@ -75,6 +75,7 @@ function ProjectCard({
             src={project.image}
             alt={project.title}
             loading="lazy"
+            decoding="async"
             onLoad={() => setImageState("ready")}
             onError={() => setImageState("error")}
             className={`transition-opacity duration-300 ${
@@ -154,7 +155,8 @@ export default function ProjectPage() {
             navigate("/");
           }}
         >
-          ESC · Back
+          <span className="hidden md:inline">ESC · Back</span>
+          <span className="md:hidden">← Back</span>
         </button>
       </div>
 

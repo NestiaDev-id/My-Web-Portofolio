@@ -1,8 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Ghost, Skull, Asterisk, Hexagon, Cat, Star, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+const NOTO_EMOJI_HREF =
+  'https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@500&display=swap';
+
 const SquiggleDecorations: React.FC = () => {
+  useEffect(() => {
+    if (document.querySelector(`link[href="${NOTO_EMOJI_HREF}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = NOTO_EMOJI_HREF;
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <>
       {/* Invisible SVG Filter for the squigglevision (boiling lines) effect */}
@@ -50,12 +61,7 @@ const SquiggleDecorations: React.FC = () => {
         <motion.div drag whileDrag={{ scale: 1.1 }} className="absolute top-[90%] right-[30%] pointer-events-auto cursor-grab active:cursor-grabbing w-fit h-fit"><Asterisk className="text-red-600 w-24 h-24 opacity-20 rotate-90" /></motion.div>
         
         {/* Emoji Stiker Tambahan (Gaya Noto Emoji Outline) */}
-        <style>
-          {`
-            @import url('https://fonts.googleapis.com/css2?family=Noto+Emoji:wght@300..700&display=swap');
-            .noto-emoji { font-family: 'Noto Emoji', sans-serif; font-weight: 500; }
-          `}
-        </style>
+        <style>{`.noto-emoji { font-family: 'Noto Emoji', sans-serif; font-weight: 500; }`}</style>
         <motion.div drag whileDrag={{ scale: 1.2 }} className="absolute top-[32%] left-[8%] text-6xl -rotate-12 select-none noto-emoji opacity-80 pointer-events-auto cursor-grab active:cursor-grabbing w-fit h-fit" style={{ color: '#f35436' }}>🧙</motion.div>
         <motion.div drag whileDrag={{ scale: 1.2 }} className="absolute top-[26%] left-[6%] text-3xl rotate-12 select-none noto-emoji opacity-80 pointer-events-auto cursor-grab active:cursor-grabbing w-fit h-fit" style={{ color: '#3364e6' }}>🪄</motion.div>
         <motion.div drag whileDrag={{ scale: 1.2 }} className="absolute top-[15%] left-[40%] text-5xl select-none noto-emoji opacity-70 pointer-events-auto cursor-grab active:cursor-grabbing w-fit h-fit" style={{ color: '#fff1a7' }}>✨</motion.div>

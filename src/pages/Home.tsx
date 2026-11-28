@@ -50,8 +50,9 @@ function HomePage() {
     [navigate, playSelect],
   );
 
-  // Keyboard navigation
+  // Keyboard navigation (desktop fine-pointer only)
   useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();

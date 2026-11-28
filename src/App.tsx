@@ -17,7 +17,6 @@ const ProjectPage = lazy(() => import("./pages/ProjectPage"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const Game = lazy(() => import("./pages/Game2"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const TestingPage = lazy(() => import("./pages/Testing"));
 
 function RouteLoading() {
   return (
@@ -71,14 +70,6 @@ function App() {
     const timer = window.setTimeout(loadRouteFonts, 2500);
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
-
-  if (location.pathname === "/testing") {
-    return (
-      <Suspense fallback={<RouteLoading />}>
-        <TestingPage />
-      </Suspense>
-    );
-  }
 
   return (
     <MusicPlayerProvider>

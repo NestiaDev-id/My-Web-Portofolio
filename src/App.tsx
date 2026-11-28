@@ -1,9 +1,14 @@
 import { Route, Routes, useLocation } from "react-router-dom";
-import P5Background from "./components/P5Background";
-import P5Cursor from "./components/P5Cursor";
 import P5HUD from "./components/P5HUD";
 import { lazy, Suspense } from "react";
 import { MusicPlayerProvider } from "./components/MusicWidget";
+
+const P5Background = lazy(() => import("./components/P5Background"));
+const P5Cursor = lazy(() => import("./components/P5Cursor"));
+const isFinePointer =
+  typeof window !== "undefined" &&
+  window.matchMedia("(pointer: fine)").matches &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const HomePage = lazy(() => import("./pages/Home"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -47,9 +52,15 @@ function App() {
   return (
     <MusicPlayerProvider>
     <div className="relative min-h-screen overflow-hidden font-p5-condensed text-p5-white">
-      <P5Background />
+      <Suspense fallback={null}>
+        <P5Background />
+      </Suspense>
       <div id="p5-slash" aria-hidden="true" />
-      <P5Cursor />
+      {isFinePointer && (
+        <Suspense fallback={null}>
+          <P5Cursor />
+        </Suspense>
+      )}
       <div id="p5-shell" className="relative z-2 flex min-h-screen flex-col">
         <P5HUD />
         <div className="relative flex-1 overflow-hidden">

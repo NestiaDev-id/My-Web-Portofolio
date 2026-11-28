@@ -1,5 +1,10 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import momoiFrames from './momoiFrames.json';
+
+type MomoiFrameSet = {
+  frames: string[];
+  intervals: number[];
+};
+type MomoiFramesMap = Record<'v1' | 'v2' | 'v3', MomoiFrameSet>;
 
 const MOMOI_ART = [
   " ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣾⡿⠿⢿⣦⡀⠀⠀⠀⠀⠀⠀ ",
@@ -74,6 +79,21 @@ const randBetween = (min: number, max: number) => Math.floor(Math.random() * (ma
 const Momoisay: React.FC<MomoisayProps> = ({ text = "", className = "", animated = true }) => {
   const bubble = useMemo(() => generateBubble(text), [text]);
 
+  const [momoiFrames, setMomoiFrames] = useState<MomoiFramesMap | null>(null);
+
+  useEffect(() => {
+    if (!animated) return;
+    let cancelled = false;
+    import('./momoiFrames.json').then((mod) => {
+      if (!cancelled) {
+        setMomoiFrames(mod.default as MomoiFramesMap);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [animated]);
+
   const [animState, setAnimState] = useState({
     version: 'v1' as 'v1' | 'v2' | 'v3',
     frameIndex: 0,
@@ -84,8 +104,7 @@ const Momoisay: React.FC<MomoisayProps> = ({ text = "", className = "", animated
   useEffect(() => {
     if (!animated || !momoiFrames || !momoiFrames[animState.version]) return;
     
-    // Type assertion for momoiFrames
-    const framesData = (momoiFrames as any)[animState.version];
+    const framesData = momoiFrames[animState.version];
     const config = ANIM_CONFIGS[animState.version];
     const intervalMs = framesData.intervals[animState.frameIndex];
     
@@ -134,11 +153,11 @@ const Momoisay: React.FC<MomoisayProps> = ({ text = "", className = "", animated
     }, intervalMs);
     
     return () => clearTimeout(timer);
-  }, [animState, animated]);
+  }, [animState, animated, momoiFrames]);
 
   let currentArt = MOMOI_ART;
-  if (animated && momoiFrames && (momoiFrames as any)[animState.version]) {
-    currentArt = (momoiFrames as any)[animState.version].frames[animState.frameIndex];
+  if (animated && momoiFrames && momoiFrames[animState.version]) {
+    currentArt = momoiFrames[animState.version].frames[animState.frameIndex];
   }
 
   return (

@@ -6,11 +6,23 @@ import { getMuteState, toggleMute } from "../utils/audio";
 const P5HUD: React.FC = () => {
   const [clock, setClock] = useState("");
   const [isMuted, setIsMuted] = useState(getMuteState);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(pointer: fine)").matches : true
+  );
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Global Escape Listener
   useEffect(() => {
+    const mq = window.matchMedia("(pointer: fine)");
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Global Escape Listener (desktop only)
+  useEffect(() => {
+    if (!isDesktop) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && location.pathname !== "/") {
         navigate("/");
@@ -18,7 +30,7 @@ const P5HUD: React.FC = () => {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [navigate, location.pathname]);
+  }, [isDesktop, navigate, location.pathname]);
 
   useEffect(() => {
     const update = () => {
@@ -50,35 +62,39 @@ const P5HUD: React.FC = () => {
       </div>
 
       <div className="p5-hud-bottom">
-        <button 
-          className="group flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
-          onClick={() => {
-            window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
-          }}
-        >
-          <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">↑↓</span>
-          Select
-        </button>
-        
-        <button 
-          className="group flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
-          onClick={() => {
-            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
-          }}
-        >
-          <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">Enter</span>
-          Confirm
-        </button>
-        
-        <button 
-          className="group flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
-          onClick={() => {
-            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-          }}
-        >
-          <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">Esc</span>
-          Back
-        </button>
+        {isDesktop && (
+          <>
+            <button 
+              className="group hidden md:flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
+              onClick={() => {
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+              }}
+            >
+              <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">↑↓</span>
+              Select
+            </button>
+            
+            <button 
+              className="group hidden md:flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
+              onClick={() => {
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+              }}
+            >
+              <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">Enter</span>
+              Confirm
+            </button>
+            
+            <button 
+              className="group hidden md:flex items-center gap-1 hover:text-p5-red transition-colors cursor-pointer"
+              onClick={() => {
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+              }}
+            >
+              <span className="key group-hover:bg-p5-red group-hover:text-p5-white transition-colors">Esc</span>
+              Back
+            </button>
+          </>
+        )}
         
         <span style={{ marginLeft: "auto", opacity: 0.8 }}>{clock}</span>
         <button

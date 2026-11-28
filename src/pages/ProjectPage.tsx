@@ -155,7 +155,8 @@ export default function ProjectPage() {
             navigate("/");
           }}
         >
-          ESC · Back
+          <span className="hidden md:inline">ESC · Back</span>
+          <span className="md:hidden">← Back</span>
         </button>
       </div>
 

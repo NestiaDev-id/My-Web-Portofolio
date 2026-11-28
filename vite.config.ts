@@ -57,18 +57,11 @@ export default defineConfig(({ mode }) => {
           ) {
             return "vendor-three";
           }
-          if (
-            id.includes("/mermaid/") ||
-            id.includes("/cytoscape/") ||
-            id.includes("/katex/")
-          ) {
-            return "vendor-diagrams";
-          }
+          if (id.includes("/framer-motion/")) return "vendor-motion";
           if (
             id.includes("/react/") ||
             id.includes("/react-dom/") ||
-            id.includes("/react-router") ||
-            id.includes("/framer-motion/")
+            id.includes("/react-router")
           ) {
             return "vendor-react";
           }

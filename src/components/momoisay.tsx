@@ -165,7 +165,7 @@ const Momoisay: React.FC<MomoisayProps> = ({ text = "", className = "", animated
       <pre className="font-mono text-sm leading-none whitespace-pre text-slate-100 drop-shadow-md">
         {bubble}
       </pre>
-      <pre className="font-mono text-[10px] sm:text-xs leading-[1.1] whitespace-pre text-pink-500 drop-shadow-[0_0_5px_rgba(236,72,153,0.5)]">
+      <pre className="font-mono text-[10px] sm:text-xs leading-[1.1] whitespace-pre text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.45)]">
         {currentArt}
       </pre>
     </div>

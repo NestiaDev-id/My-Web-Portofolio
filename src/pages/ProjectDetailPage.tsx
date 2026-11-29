@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Loader2,
   Github,
   Globe,
@@ -196,7 +195,6 @@ export default function ProjectDetailPage() {
               navigate("/projects");
             }}
           >
-            {/* <ArrowLeft className="w-3.5 h-3.5 shrink-0" /> */}
             <span className="hidden md:inline">ESC · Projects</span>
             <span className="md:hidden">Projects</span>
           </button>

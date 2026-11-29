@@ -35,19 +35,13 @@
     />
     <meta name="twitter:image" content="https://www.nestia.my.id/og-image.png" />
 
-    <!-- Non-Blocking Google Fonts (critical landing fonts only; route fonts load on demand) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
+    <!-- Self-hosted critical landing fonts (route fonts load on demand) -->
+    <link rel="preload" href="/fonts/archivo-black-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-400.woff2" as="font" type="font/woff2" crossorigin />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,700&family=Special+Elite&family=Permanent+Marker&family=VT323&family=Bungee&family=Rubik+Mono+One&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Permanent+Marker&family=VT323&family=Bungee&family=Rubik+Mono+One&display=swap"
       />
     </noscript>
   </head>

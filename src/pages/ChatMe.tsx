@@ -29,6 +29,7 @@ import {
   DropdownMenuContent,
 } from "@/components/ui/dropdown-menu";
 import "@/styles/pixel-chat.css";
+import ChatMarkdown from "@/components/chat/ChatMarkdown";
 
 const VTuberStage = lazy(() => import("@/components/vtuber/VTuberStage"));
 
@@ -967,7 +968,7 @@ const ChatApp = () => {
 
                       {/* Bubble */}
                       <div
-                        className={`p-2 sm:p-2.5 px-3 text-xs sm:text-[13px] pixel-bubble-text leading-snug whitespace-pre-wrap break-words select-text ${
+                        className={`pt-3.5 pb-2 px-3.5 sm:pt-4 sm:pb-2.5 sm:px-4 text-xs sm:text-[13px] pixel-bubble-text leading-relaxed break-words select-text ${
                           msg.sender === "You"
                             ? "pixel-bubble-user"
                             : "pixel-bubble-ai"
@@ -984,7 +985,12 @@ const ChatApp = () => {
                             />
                           </div>
                         )}
-                        <span>{msg.text}</span>
+                        {msg.text && (
+                          <ChatMarkdown
+                            content={msg.text}
+                            isUser={msg.sender === "You"}
+                          />
+                        )}
                       </div>
                     </div>
                   </motion.div>

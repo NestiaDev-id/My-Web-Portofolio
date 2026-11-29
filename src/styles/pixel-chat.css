@@ -32,6 +32,17 @@
   line-height: 1;
 }
 
+/* Inline emoji inside pixel-font prose: Five Fonts at Freddy's glyphs sit at yMin=+0.625em
+   (mid ~+0.98em vs emoji mid ~+0.38em), so lift visually by -0.58em without expanding line-box. */
+.pixel-inline-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  display: inline-block;
+  line-height: 1;
+  vertical-align: baseline;
+  transform: translateY(-0.58em);
+  font-size: 1em;
+}
+
 .pixel-chat-frame {
   border: 4px solid #4a2034;
   box-shadow: 6px 6px 0px #4a2034;
@@ -121,7 +132,7 @@
 }
 
 .pixel-bubble-user {
-  background-color: #f47fa2;
+  background-color: #c43b68;
   color: #ffffff;
   border: 2px solid #4a2034;
   box-shadow: 2px 2px 0px #4a2034;
@@ -131,7 +142,7 @@
 .pixel-bubble-text {
   font-family: "Five Fonts at Freddy's Chat", "Five Fonts at Freddy's", 'VT323', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
   letter-spacing: 0.02em;
-  line-height: 1.35;
+  line-height: 1.55;
 }
 
 /* Emoji Mart custom theme matching the pastel retro OS */

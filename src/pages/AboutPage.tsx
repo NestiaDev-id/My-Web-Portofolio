@@ -266,9 +266,16 @@ const AboutPage: React.FC = () => {
 
         {/* ─── Header + Back ─── */}
         <div className="flex items-center gap-4 mb-4">
-          <button className="p5-back-hint" onClick={() => { playSound(); navigate("/"); }}>
+           <button
+            type="button"
+            className="p5-back-hint !ml-0 !inline-flex items-center gap-2 whitespace-nowrap !border-2 !border-black paper-shadow-sm"
+            onClick={() => {
+              playSound();
+              navigate("/");
+            }}
+          >
             <span className="hidden md:inline">ESC · Back</span>
-            <span className="md:hidden">← Back</span>
+            <span className="md:hidden">Back</span>
           </button>
         </div>
 

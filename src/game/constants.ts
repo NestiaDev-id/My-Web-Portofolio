@@ -5,7 +5,7 @@ const playerDownImage = "/assets/img/playerDown.png";
 const playerUpImage = "/assets/img/playerUp.png";
 const playerLeftImage = "/assets/img/playerLeft.png";
 const playerRightImage = "/assets/img/playerRight.png";
-const backgroundImage = "/assets/img/Pellet Town.png";
+const backgroundImage = "/assets/img/pellet-town.png";
 const villagerImage = "/assets/img/villager/Idle.png";
 const oldManImage = "/assets/img/oldMan/Idle.png";
 

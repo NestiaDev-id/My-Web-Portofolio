@@ -1,8 +1,8 @@
 import { Route, Routes, useLocation } from "react-router-dom";
-import P5HUD from "./components/P5HUD";
-import { lazy, Suspense } from "react";
-import { MusicPlayerProvider } from "./components/MusicWidget";
+import { lazy, Suspense, useEffect } from "react";
+import { MusicPlayerProvider } from "./components/MusicPlayerContext";
 
+const P5HUD = lazy(() => import("./components/P5HUD"));
 const P5Background = lazy(() => import("./components/P5Background"));
 const P5Cursor = lazy(() => import("./components/P5Cursor"));
 const isFinePointer =
@@ -17,7 +17,6 @@ const ProjectPage = lazy(() => import("./pages/ProjectPage"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const Game = lazy(() => import("./pages/Game2"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const TestingPage = lazy(() => import("./pages/Testing"));
 
 function RouteLoading() {
   return (
@@ -41,13 +40,36 @@ function RouteLoading() {
 function App() {
   const location = useLocation();
 
-  if (location.pathname === "/testing") {
-    return (
-      <Suspense fallback={<RouteLoading />}>
-        <TestingPage />
-      </Suspense>
-    );
-  }
+  useEffect(() => {
+    const FONT_LINK_ID = "route-google-fonts";
+    if (document.getElementById(FONT_LINK_ID)) return;
+
+    const loadRouteFonts = () => {
+      if (document.getElementById(FONT_LINK_ID)) return;
+      const link = document.createElement("link");
+      link.id = FONT_LINK_ID;
+      link.rel = "stylesheet";
+      link.href =
+        "https://fonts.googleapis.com/css2?family=Special+Elite&family=Permanent+Marker&family=VT323&family=Bungee&family=Rubik+Mono+One&display=swap";
+      document.head.appendChild(link);
+    };
+
+    if (location.pathname !== "/") {
+      loadRouteFonts();
+      return;
+    }
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(loadRouteFonts, { timeout: 3000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(loadRouteFonts, 2500);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
 
   return (
     <MusicPlayerProvider>
@@ -62,7 +84,9 @@ function App() {
         </Suspense>
       )}
       <div id="p5-shell" className="relative z-2 flex min-h-screen flex-col">
-        <P5HUD />
+        <Suspense fallback={null}>
+          <P5HUD />
+        </Suspense>
         <div className="relative flex-1 overflow-hidden">
           <Suspense fallback={<RouteLoading />}>
             <Routes>

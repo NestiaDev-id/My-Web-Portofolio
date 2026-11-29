@@ -13,9 +13,22 @@ const MENU_ITEMS = [
 
 function HomePage() {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 768px)").matches
+      : false,
+  );
   const navigate = useNavigate();
   const sfxRef = useRef<HTMLAudioElement | null>(null);
   const audioUnlocked = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktopViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Unlock audio on first user gesture
   useEffect(() => {
@@ -244,9 +257,11 @@ function HomePage() {
       </button>
 
       {/* Mascot - desktop only */}
-      <div className="absolute right-[-5vw] bottom-[5vh] lg:right-[5vw] lg:bottom-[10vh] opacity-40 lg:opacity-100 z-0 lg:z-[50] origin-bottom-right pointer-events-none lg:pointer-events-auto hidden md:block">
-        <Momoisay className="rotate-[4deg] scale-75 lg:scale-150" />
-      </div>
+      {isDesktopViewport && (
+        <div className="absolute right-[-5vw] bottom-[5vh] lg:right-[5vw] lg:bottom-[10vh] opacity-40 lg:opacity-100 z-0 lg:z-[50] origin-bottom-right pointer-events-none lg:pointer-events-auto hidden md:block">
+          <Momoisay className="rotate-[4deg] scale-75 lg:scale-150" />
+        </div>
+      )}
     </section>
   );
 }

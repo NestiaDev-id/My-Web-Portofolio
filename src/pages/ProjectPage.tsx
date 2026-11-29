@@ -243,10 +243,7 @@ export default function ProjectPage() {
 
                   {/* Judul Split-Block khas Projects */}
                   <h1 className="flex items-center whitespace-nowrap font-heavy-block text-3xl sm:text-5xl md:text-6xl uppercase tracking-tight leading-none select-none">
-                    <span className="text-black">PROJ</span>
-                    <span className="ml-1 inline-block bg-p5-red text-white border-2 border-black px-2.5 py-1 -skew-x-6 paper-shadow-sm">
-                      ECTS
-                    </span>
+                    <span className="text-black">PROJECTS</span>
                   </h1>
                 </div>
 

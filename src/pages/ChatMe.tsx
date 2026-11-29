@@ -308,7 +308,7 @@ const ChatApp = () => {
   const [input, setInput] = useState("");
   const [time, setTime] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -684,6 +684,8 @@ const ChatApp = () => {
       setIsTyping(false);
     }
   };
+
+  
 
   return (
     <section className="relative w-full min-h-[calc(100vh-70px)] pt-10 pb-10 px-2 sm:px-4 md:px-6 flex items-center justify-center">
@@ -1158,26 +1160,27 @@ const ChatApp = () => {
               />
 
               {/* Text Input Field */}
-              <div className="flex-1 flex items-center bg-white border-2 border-[#4a2034] rounded px-2.5 py-1 shadow-[inset_1px_1px_0px_rgba(74,32,52,0.1)] h-8 sm:h-9">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  className="w-full bg-transparent outline-none text-xs sm:text-sm text-[#4a2034] placeholder:text-[#c4899f] font-sans placeholder:font-pixel-freddy placeholder:text-xs"
-                  placeholder={
-                    pendingImage
-                      ? "Tanyakan sesuatu tentang gambar ini..."
-                      : "Ketik pesan pertanyaan di sini..."
-                  }
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      sendMessage();
-                    }
-                  }}
-                />
-              </div>
+<div className="flex-1 flex items-center bg-white border-2 border-[#4a2034] rounded px-2.5 shadow-[inset_1px_1px_0px_rgba(74,32,52,0.1)] h-8 sm:h-9">
+  <textarea
+    ref={inputRef}
+    rows={1}
+    wrap="off"
+    className="w-full h-6 bg-transparent outline-none text-xs sm:text-sm text-[#4a2034] placeholder:text-[#c4899f] font-sans placeholder:font-pixel-freddy placeholder:text-xs resize-none whitespace-nowrap overflow-x-auto overflow-y-hidden no-scrollbar leading-6"
+    placeholder={
+      pendingImage
+        ? "Tanyakan sesuatu tentang gambar ini..."
+        : "Ketik pesan pertanyaan di sini..."
+    }
+    value={input}
+    onChange={(e) => setInput(e.target.value)}
+    onKeyDown={(e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    sendMessage();
+  }
+}}
+  />
+</div>
 
               {/* Send Button */}
               <button

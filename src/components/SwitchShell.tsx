@@ -8,10 +8,6 @@ import JoyConLeft from "./JoyConLeft";
 import JoyConRight from "./JoyConRight";
 import StartupScreen from "./StartupScreen";
 
-/* ═══════════════════════════════════════════════════════════
-   SWITCH SHELL — Refactored with Simulator Components
-   ═══════════════════════════════════════════════════════════ */
-
 const dispatchKey = (key: string, type: "keydown" | "keyup") => {
   window.dispatchEvent(new KeyboardEvent(type, { key }));
 };

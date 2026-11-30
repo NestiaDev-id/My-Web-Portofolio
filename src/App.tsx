@@ -17,6 +17,7 @@ const ChatMe = lazy(() => import("./pages/ChatMe"));
 const ProjectPage = lazy(() => import("./pages/ProjectPage"));
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
 const Game = lazy(() => import("./pages/Game2"));
+const GameDemoPage = lazy(() => import("./pages/GameDemoPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function RouteLoading() {
@@ -48,6 +49,7 @@ function ReadyNotifier({ onReady }: { onReady: () => void }) {
 
 function App() {
   const location = useLocation();
+  const isFullScreenGame = location.pathname === "/game-demo";
   const [fontsReady, setFontsReady] = useState(false);
   const [shellReady, setShellReady] = useState(false);
   const [routeReady, setRouteReady] = useState(false);
@@ -119,18 +121,22 @@ function App() {
       )}
 
       <div className="relative min-h-screen overflow-hidden font-p5-condensed text-p5-white">
-        <Suspense fallback={null}>
-          <P5Background />
-        </Suspense>
-        <div id="p5-slash" aria-hidden="true" />
-        {isFinePointer && (
-          <Suspense fallback={null}>
-            <P5Cursor />
-          </Suspense>
+        {!isFullScreenGame && (
+          <>
+            <Suspense fallback={null}>
+              <P5Background />
+            </Suspense>
+            <div id="p5-slash" aria-hidden="true" />
+            {isFinePointer && (
+              <Suspense fallback={null}>
+                <P5Cursor />
+              </Suspense>
+            )}
+          </>
         )}
         <div id="p5-shell" className="relative z-2 flex min-h-screen flex-col">
           <Suspense fallback={null}>
-            <P5HUD />
+            {!isFullScreenGame && <P5HUD />}
             <ReadyNotifier onReady={() => setShellReady(true)} />
           </Suspense>
           <div className="relative flex-1 overflow-hidden">
@@ -143,6 +149,7 @@ function App() {
                 <Route path="/projects" element={<ProjectPage />} />
                 <Route path="/projects/:slug" element={<ProjectDetailPage />} />
                 <Route path="/game" element={<Game />} />
+                <Route path="/game-demo" element={<GameDemoPage />} />
                 <Route
                   path="/blog"
                   element={

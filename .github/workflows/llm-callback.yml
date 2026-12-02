@@ -1,150 +1,142 @@
-name: NestiaDev - HF Space Monitor
+name: NestiaDev - LLM Service Monitor
 
 on:
   schedule:
-    - cron: "0 */12 * * *"
+    - cron: "17 */12 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [llm-service-alert]
 
 permissions:
   contents: read
   issues: write
 
 concurrency:
-  group: hf-space-monitor
+  group: llm-service-monitor
   cancel-in-progress: false
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
-      - name: Check Hugging Face Health
+      - name: Check LLM Service Health
         id: health
         shell: bash
+        env:
+          TARGET_URL: ${{ secrets.LLM_SERVICE_HEALTH_URL }}
         run: |
-          URL="https://nestiadev-llm-service.hf.space/"
+          if [ -z "$TARGET_URL" ]; then
+            echo "Error: LLM_SERVICE_HEALTH_URL secret is not configured."
+            exit 1
+          fi
 
-          echo "Checking Hugging Face: $URL"
+          echo "Checking LLM Service health endpoint..."
 
           SUCCESS_COUNT=0
           HTTP_CODE="000"
+          INITIAL_HTTP_CODE="000"
+          WAS_DOWN="false"
 
-          for attempt in 1 2 3 4 5; do
+          for attempt in 1 2 3 4 5 6; do
             HTTP_CODE=$(curl -L -sS \
+              -A "NestiaDev-Service-Monitor/1.0" \
               --connect-timeout 20 \
               --max-time 60 \
               -o /tmp/response.txt \
               -w "%{http_code}" \
-              "$URL")
+              "$TARGET_URL")
 
             CURL_EXIT=$?
-
             if [ "$CURL_EXIT" -ne 0 ]; then
               HTTP_CODE="000"
             fi
 
             echo "Attempt $attempt: HTTP $HTTP_CODE"
 
-            if [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
-              SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
-              echo "Successful checks: $SUCCESS_COUNT"
-            else
-              SUCCESS_COUNT=0
-              echo "Health check failed. Resetting counter."
+            if [ "$attempt" -eq 1 ]; then
+              INITIAL_HTTP_CODE="$HTTP_CODE"
+              if ! [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
+                WAS_DOWN="true"
+                echo "Initial check failed (HTTP $HTTP_CODE). Flagging incident."
+              fi
             fi
 
-            # Require 2 consecutive successful checks
+            if [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
+              SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+            else
+              SUCCESS_COUNT=0
+            fi
+
             if [ "$SUCCESS_COUNT" -ge 2 ]; then
               echo "status=healthy" >> "$GITHUB_OUTPUT"
+              echo "was_down=$WAS_DOWN" >> "$GITHUB_OUTPUT"
+              echo "initial_http_code=$INITIAL_HTTP_CODE" >> "$GITHUB_OUTPUT"
               echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
               exit 0
             fi
 
-            if [ "$attempt" -lt 5 ]; then
-              sleep 30
+            if [ "$attempt" -lt 6 ]; then
+              sleep 25
             fi
           done
 
           echo "status=failed" >> "$GITHUB_OUTPUT"
+          echo "was_down=true" >> "$GITHUB_OUTPUT"
+          echo "initial_http_code=$INITIAL_HTTP_CODE" >> "$GITHUB_OUTPUT"
           echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
           exit 1
 
-      - name: Create GitHub Incident
-        if: failure() && steps.health.outcome == 'failure'
+      - name: Create Incident Issue
+        if: always() && (steps.health.outcome == 'failure' || steps.health.outputs.was_down == 'true')
         uses: actions/github-script@v7
+        env:
+          INITIAL_CODE: ${{ steps.health.outputs.initial_http_code }}
+          CURRENT_CODE: ${{ steps.health.outputs.http_code }}
         with:
           script: |
-            const title = "[Incident] Hugging Face Space Unavailable";
-            const marker = "<!-- hf-space-monitor -->";
-
+            const title = "[Incident] LLM Service Down";
+            const marker = "<!-- llm-service-monitor -->";
             const { owner, repo } = context.repo;
 
-            // Retrieve all open issues (pagination supported)
             const issues = await github.paginate(
               github.rest.issues.listForRepo,
-              {
-                owner,
-                repo,
-                state: "open",
-                per_page: 100
-              }
+              { owner, repo, state: "open", per_page: 100 }
             );
 
-            // Find an existing monitor incident
             const existing = issues.find(issue =>
               !issue.pull_request &&
               issue.title === title &&
               issue.body?.includes(marker)
             );
 
-            // Prevent duplicate incidents
             if (existing) {
-              console.log(
-                `Incident already exists: #${existing.number}`
-              );
+              console.log(`Incident already exists: #${existing.number}`);
               return;
             }
 
-            const status = "${{ steps.health.outputs.http_code }}";
+            const status = process.env.INITIAL_CODE || process.env.CURRENT_CODE || "503";
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
 
-            const runUrl =
-              `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-
-            const body = `
-            ${marker}
-
-            ## Hugging Face Space Incident
-
-            **Status:** FAILED
-
-            **Service:** NestiaDev / llm-service
-
-            **HTTP Status:** ${status}
-
-            **Detected at:** ${new Date().toISOString()}
-
-            **Workflow:** [View GitHub Actions Run](${runUrl})
-
-            **Triggered by:** @${context.actor}
-
-            ---
-
-            ### Possible causes
-
-            - Hugging Face Space is sleeping or starting.
-            - Docker container has crashed.
-            - Backend API is unavailable.
-            - Application health endpoint is not responding.
-            - Network or connection timeout.
-
-            ### Action required
-
-            Please inspect the Hugging Face Space runtime logs
-            and verify that the backend is operational.
-
-            *Automatically reported by NestiaDev HF Monitor.*
-            `;
+            const body = [
+              marker,
+              "",
+              "## Service Incident Report",
+              "",
+              "**Status:** DOWN",
+              "**Component:** LLM Inference Service",
+              `**Initial HTTP Status:** ${status}`,
+              `**Detected at:** ${new Date().toISOString()}`,
+              `**Workflow Run:** [View Details](${runUrl})`,
+              "",
+              "---",
+              "",
+              "### Summary",
+              "The upstream LLM service health endpoint failed to respond with an active status.",
+              "",
+              "*Automated alert by NestiaDev Service Monitor.*"
+            ].join("\n");
 
             const issue = await github.rest.issues.create({
               owner,
@@ -155,28 +147,22 @@ jobs:
 
             console.log("Incident created:", issue.data.html_url);
 
-      - name: Resolve Incident
+      - name: Resolve Incident Issue
         if: success() && steps.health.outcome == 'success'
         uses: actions/github-script@v7
+        env:
+          HTTP_CODE: ${{ steps.health.outputs.http_code }}
         with:
           script: |
-            const title = "[Incident] Hugging Face Space Unavailable";
-            const marker = "<!-- hf-space-monitor -->";
-
+            const title = "[Incident] LLM Service Down";
+            const marker = "<!-- llm-service-monitor -->";
             const { owner, repo } = context.repo;
 
-            // Retrieve all open issues (pagination supported)
             const issues = await github.paginate(
               github.rest.issues.listForRepo,
-              {
-                owner,
-                repo,
-                state: "open",
-                per_page: 100
-              }
+              { owner, repo, state: "open", per_page: 100 }
             );
 
-            // Find the existing monitor incident
             const existing = issues.find(issue =>
               !issue.pull_request &&
               issue.title === title &&
@@ -188,27 +174,24 @@ jobs:
               return;
             }
 
-            // Add recovery comment
+            const status = process.env.HTTP_CODE || "200";
+
             await github.rest.issues.createComment({
               owner,
               repo,
               issue_number: existing.number,
-              body: `
-            ## Service Recovered
-
-            Hugging Face Space is responding successfully again.
-
-            **HTTP Status:** ${{ steps.health.outputs.http_code }}
-
-            **Recovery confirmed at:** ${new Date().toISOString()}
-
-            **Confirmation:** 2 consecutive successful health checks.
-
-            Automatically detected by NestiaDev HF Monitor.
-              `
+              body: [
+                "## Service Recovered",
+                "",
+                "The LLM inference service is responding normally again.",
+                "",
+                `**HTTP Status:** ${status}`,
+                `**Recovered at:** ${new Date().toISOString()}`,
+                "",
+                "*Automated recovery check by NestiaDev Service Monitor.*"
+              ].join("\n")
             });
 
-            // Close the incident automatically
             await github.rest.issues.update({
               owner,
               repo,
@@ -217,6 +200,4 @@ jobs:
               state_reason: "completed"
             });
 
-            console.log(
-              `Incident #${existing.number} successfully resolved.`
-            );
+            console.log(`Incident #${existing.number} resolved.`);

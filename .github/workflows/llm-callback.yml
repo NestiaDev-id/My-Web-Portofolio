@@ -2,7 +2,7 @@ name: NestiaDev - LLM Service Monitor
 
 on:
   schedule:
-    - cron: "17 */12 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [llm-service-alert]
@@ -32,6 +32,9 @@ jobs:
             exit 1
           fi
 
+          BASE_URL=$(echo "$TARGET_URL" | sed -E 's|(https?://[^/]+).*|\1|')
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
           echo "Checking LLM Service health endpoint..."
 
           SUCCESS_COUNT=0
@@ -39,18 +42,37 @@ jobs:
           INITIAL_HTTP_CODE="000"
           WAS_DOWN="false"
 
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            TS=$(date +%s)
+            if [[ "$TARGET_URL" == *"?"* ]]; then
+              PING_URL="${TARGET_URL}&_t=${TS}"
+            else
+              PING_URL="${TARGET_URL}?_t=${TS}"
+            fi
+
             HTTP_CODE=$(curl -L -sS \
-              -A "NestiaDev-Service-Monitor/1.0" \
+              -A "$UA" \
+              -H "Accept: application/json, text/html;q=0.9, */*;q=0.8" \
+              -H "Accept-Language: en-US,en;q=0.9" \
+              -H "Cache-Control: no-cache, no-store, must-revalidate" \
+              -H "Pragma: no-cache" \
               --connect-timeout 20 \
               --max-time 60 \
               -o /tmp/response.txt \
               -w "%{http_code}" \
-              "$TARGET_URL")
+              "$PING_URL")
 
             CURL_EXIT=$?
             if [ "$CURL_EXIT" -ne 0 ]; then
               HTTP_CODE="000"
+            fi
+
+            # Abaikan HTTP 200 palsu jika HF masih menampilkan splash screen waking/building
+            if [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
+              if grep -qiE "Space is sleeping|is currently building|Your space is starting" /tmp/response.txt 2>/dev/null; then
+                echo "Attempt $attempt: HF splash screen detected (still waking up), treating as 503."
+                HTTP_CODE="503"
+              fi
             fi
 
             echo "Attempt $attempt: HTTP $HTTP_CODE"
@@ -70,6 +92,17 @@ jobs:
             fi
 
             if [ "$SUCCESS_COUNT" -ge 2 ]; then
+              # Simulasikan kunjungan halaman penuh ke root Space agar ingress HF me-reset idle timer
+              curl -L -sS \
+                -A "$UA" \
+                -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
+                -H "Cache-Control: no-cache" \
+                -H "Referer: https://huggingface.co/" \
+                --connect-timeout 15 \
+                --max-time 30 \
+                -o /dev/null \
+                "${BASE_URL}/?__theme=system&_t=${TS}" || true
+
               echo "status=healthy" >> "$GITHUB_OUTPUT"
               echo "was_down=$WAS_DOWN" >> "$GITHUB_OUTPUT"
               echo "initial_http_code=$INITIAL_HTTP_CODE" >> "$GITHUB_OUTPUT"
@@ -77,8 +110,8 @@ jobs:
               exit 0
             fi
 
-            if [ "$attempt" -lt 6 ]; then
-              sleep 25
+            if [ "$attempt" -lt 10 ]; then
+              sleep 30
             fi
           done
 

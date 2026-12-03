@@ -8,7 +8,7 @@ on:
     types: [llm-service-alert]
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 concurrency:
@@ -21,6 +21,21 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Keep Cron Active (Auto-Commit Every 45 Days)
+        run: |
+          LAST_COMMIT_TS=$(git log -1 --format=%ct 2>/dev/null || echo 0)
+          NOW_TS=$(date +%s)
+          DIFF_DAYS=$(( (NOW_TS - LAST_COMMIT_TS) / 86400 ))
+          if [ "$DIFF_DAYS" -ge 45 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "chore: keep scheduled workflow active"
+            git push
+          fi
+
       - name: Check LLM Service Health
         id: health
         shell: bash
@@ -52,8 +67,6 @@ jobs:
 
             HTTP_CODE=$(curl -L -sS \
               -A "$UA" \
-              -H "Accept: application/json, text/html;q=0.9, */*;q=0.8" \
-              -H "Accept-Language: en-US,en;q=0.9" \
               -H "Cache-Control: no-cache, no-store, must-revalidate" \
               -H "Pragma: no-cache" \
               --connect-timeout 20 \
@@ -67,10 +80,10 @@ jobs:
               HTTP_CODE="000"
             fi
 
-            # Abaikan HTTP 200 palsu jika HF masih menampilkan splash screen waking/building
+            # Abaikan HTTP 200 palsu dari splash screen waking/building Hugging Face
             if [[ "$HTTP_CODE" =~ ^2[0-9][0-9]$ ]]; then
               if grep -qiE "Space is sleeping|is currently building|Your space is starting" /tmp/response.txt 2>/dev/null; then
-                echo "Attempt $attempt: HF splash screen detected (still waking up), treating as 503."
+                echo "Attempt $attempt: HF splash screen detected, treating as 503."
                 HTTP_CODE="503"
               fi
             fi
@@ -92,7 +105,7 @@ jobs:
             fi
 
             if [ "$SUCCESS_COUNT" -ge 2 ]; then
-              # Simulasikan kunjungan halaman penuh ke root Space agar ingress HF me-reset idle timer
+              # Hit root page dengan header browser agar ingress HF me-reset timer sleep
               curl -L -sS \
                 -A "$UA" \
                 -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \

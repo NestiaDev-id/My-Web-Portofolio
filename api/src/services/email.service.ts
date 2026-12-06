@@ -27,6 +27,14 @@ function escapeHtml(str: string): string {
 }
 
 /**
+ * Extracts bare email address from formats like "Name <user@domain.com>" or "user@domain.com".
+ */
+function extractEmailAddress(fromValue: string): string {
+  const match = fromValue.match(/<([^>]+)>/);
+  return (match ? match[1] : fromValue).trim();
+}
+
+/**
  * Service to send emails using Resend REST API (https://resend.com).
  * Uses native fetch (Node 20+) without requiring extra npm packages.
  */
@@ -40,18 +48,37 @@ export async function sendContactEmail(params: SendContactParams): Promise<SendE
   }
 
   const { name, email, message, ip } = params;
-  const safeName = escapeHtml(name.trim());
-  const safeEmail = escapeHtml(email.trim());
-  const safeMessage = escapeHtml(message.trim()).replace(/\n/g, "<br/>");
+  const cleanName = name.trim();
+  const cleanEmail = email.trim().replace(/[\r\n]+/g, "");
+  const cleanMessage = message.trim();
+
+  // Sanitized display name for RFC 5322 email header (prevents header injection)
+  const headerSafeName = cleanName
+    .replace(/[\r\n"\\<>]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const safeName = escapeHtml(cleanName);
+  const safeEmail = escapeHtml(cleanEmail);
+  const safeMessage = escapeHtml(cleanMessage).replace(/\n/g, "<br/>");
+  const safeIp = escapeHtml((ip || "Unknown").trim());
   const timestamp = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 
+  const senderAddress = extractEmailAddress(env.CONTACT_FROM_EMAIL);
+  const dynamicFrom = headerSafeName
+    ? `"${headerSafeName}" <${senderAddress}>`
+    : env.CONTACT_FROM_EMAIL;
+
+  const emailSubject = `Pesan dari ${headerSafeName || "Pengunjung"} — Portofolio`;
+  const replyMailtoHref = `mailto:${encodeURIComponent(cleanEmail)}?subject=${encodeURIComponent(`Re: ${emailSubject}`)}`;
+
   const notificationHtml = `
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pratinjau Email Notifikasi Admin — NestiaDev</title>
+  <title>${escapeHtml(emailSubject)}</title>
 </head>
 <body style="margin: 0; padding: 32px 16px; background-color: #FFF5F8; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #3B1E26;">
   
@@ -63,102 +90,54 @@ export async function sendContactEmail(params: SendContactParams): Promise<SendE
         <!-- Kartu Utama dengan Efek Retro Shadow via Border Tebal Kanan & Bawah -->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 580px; background-color: #ffffff; border-top: 2px solid #3B1E26; border-left: 2px solid #3B1E26; border-right: 6px solid #3B1E26; border-bottom: 6px solid #3B1E26; border-radius: 12px; overflow: hidden;">
           
-          <!-- Header Bar Pastel Pink -->
+          <!-- Header Identitas Pengirim -->
           <tr>
             <td style="background-color: #F4B8C4; padding: 18px 24px; border-bottom: 2px solid #3B1E26;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                <tr>
-                  <td style="font-size: 16px; font-weight: bold; color: #3B1E26; letter-spacing: -0.3px;">
-                    📬 Pesan Kontak Baru &mdash; Portofolio
-                  </td>
-                  <td align="right" style="vertical-align: middle;">
-                    <span style="display: inline-block; background-color: #059669; color: #ffffff; font-size: 10px; font-weight: bold; padding: 3px 8px; border: 1.5px solid #3B1E26; border-radius: 4px; letter-spacing: 0.5px;">
-                      RESEND INBOUND
-                    </span>
-                  </td>
-                </tr>
-              </table>
+              <div style="font-size: 16px; font-weight: bold; color: #3B1E26; letter-spacing: -0.2px;">
+                ${safeName}
+              </div>
+              <div style="margin-top: 3px; font-size: 13px;">
+                <a href="mailto:${encodeURIComponent(cleanEmail)}" style="color: #7A3047; font-weight: bold; text-decoration: underline;">${safeEmail}</a>
+              </div>
             </td>
           </tr>
 
-          <!-- Isi Konten -->
+          <!-- Isi Konten Utama (Pesan Pribadi Pengirim) -->
           <tr>
             <td style="padding: 24px;">
               
-              <!-- Field 1: Nama Pengirim -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 16px;">
+              <!-- Isi Pesan -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 20px;">
                 <tr>
-                  <td style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #7A3047; padding-bottom: 5px; letter-spacing: 0.5px;">
-                    Nama Pengirim
-                  </td>
-                </tr>
-                <tr>
-                  <td style="font-size: 14px; color: #3B1E26; background-color: #FFF5F8; border: 1.5px solid #F4B8C4; border-radius: 6px; padding: 10px 14px;">
-                    <strong>Budi Santoso</strong>
+                  <td style="font-size: 14px; line-height: 1.7; color: #3B1E26; background-color: #ffffff; border-top: 2px solid #3B1E26; border-left: 4px solid #3B1E26; border-right: 2px solid #3B1E26; border-bottom: 2px solid #3B1E26; border-radius: 8px; padding: 16px 18px;">
+                    ${safeMessage}
                   </td>
                 </tr>
               </table>
 
-              <!-- Field 2: Email Pengirim -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 16px;">
-                <tr>
-                  <td style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #7A3047; padding-bottom: 5px; letter-spacing: 0.5px;">
-                    Email Pengirim (Reply-To)
-                  </td>
-                </tr>
-                <tr>
-                  <td style="font-size: 14px; color: #3B1E26; background-color: #FFF5F8; border: 1.5px solid #F4B8C4; border-radius: 6px; padding: 10px 14px;">
-                    <a href="mailto:budi.santoso@techcorp.io" style="color: #7A3047; font-weight: bold; text-decoration: underline;">budi.santoso@techcorp.io</a>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Field 3: Waktu & IP -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 16px;">
-                <tr>
-                  <td style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #7A3047; padding-bottom: 5px; letter-spacing: 0.5px;">
-                    Waktu Diterima (WIB)
-                  </td>
-                </tr>
-                <tr>
-                  <td style="font-size: 13px; color: #3B1E26; background-color: #FFF5F8; border: 1.5px solid #F4B8C4; border-radius: 6px; padding: 10px 14px;">
-                    20/11/2026, 05.10.00 WIB &bull; <span style="color: #7A3047; font-family: monospace;">IP: 103.144.x.x</span>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Field 4: Isi Pesan -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 22px;">
-                <tr>
-                  <td style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #7A3047; padding-bottom: 5px; letter-spacing: 0.5px;">
-                    Isi Pesan
-                  </td>
-                </tr>
-                <tr>
-                  <td style="font-size: 14px; line-height: 1.65; color: #3B1E26; background-color: #ffffff; border-top: 2px solid #3B1E26; border-left: 4px solid #3B1E26; border-right: 2px solid #3B1E26; border-bottom: 2px solid #3B1E26; border-radius: 8px; padding: 14px 16px;">
-                    Halo Christian, kami tertarik berdiskusi mengenai proyek pengembangan Full-Stack Web &amp; integrasi AI Assistant. Apakah minggu ini ada jadwal luang untuk panggilan singkat?
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Button reply email -->
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+              <!-- Tombol Balas Langsung -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 20px;">
                 <tr>
                   <td style="background-color: #F4B8C4; border-top: 2px solid #3B1E26; border-left: 2px solid #3B1E26; border-right: 4px solid #3B1E26; border-bottom: 4px solid #3B1E26; border-radius: 8px;">
-                    <a href="mailto:budi.santoso@techcorp.io?subject=Re:%20[Portofolio]%20Pesan%20Baru%20dari%20Budi%20Santoso" style="display: inline-block; padding: 10px 18px; font-size: 13px; font-weight: bold; color: #3B1E26; text-decoration: none;">
-                      ↩ Balas Email Pengirim Sekarang
+                    <a href="${replyMailtoHref}" style="display: inline-block; padding: 10px 18px; font-size: 13px; font-weight: bold; color: #3B1E26; text-decoration: none;">
+                      ↩ Balas ke ${safeName}
                     </a>
                   </td>
                 </tr>
               </table>
+
+              <!-- Info Waktu & Asal Pengiriman -->
+              <div style="font-size: 12px; color: #7A3047; background-color: #FFF5F8; border: 1.5px solid #F4B8C4; border-radius: 6px; padding: 9px 12px;">
+                Dikirim pada <strong>${escapeHtml(timestamp)} WIB</strong> &bull; <span style="font-family: monospace;">IP: ${safeIp}</span>
+              </div>
 
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style="background-color: #FFF5F8; font-size: 11px; color: #7A3047; text-align: center; padding: 14px 20px; border-top: 1.5px dashed #F4B8C4;">
-              Dikirim otomatis via API Gateway <strong>NestiaDev</strong> &bull; Sender: <code style="background-color: #ffffff; padding: 2px 5px; border: 1px solid #F4B8C4; border-radius: 4px; color: #3B1E26;">support@nestia.my.id</code>
+            <td style="background-color: #FFF5F8; font-size: 11px; color: #7A3047; text-align: center; padding: 12px 20px; border-top: 1.5px dashed #F4B8C4;">
+              Form Kontak <strong>nestia.my.id</strong> &bull; Balas langsung email ini untuk membalas ke <strong>${safeEmail}</strong>
             </td>
           </tr>
 
@@ -171,6 +150,13 @@ export async function sendContactEmail(params: SendContactParams): Promise<SendE
 </html>
 `;
 
+  const notificationText = [
+    `Dari: ${cleanName} <${cleanEmail}>`,
+    `Waktu: ${timestamp} WIB (IP: ${ip || "Unknown"})`,
+    "",
+    cleanMessage,
+  ].join("\n");
+
   try {
     // 1. Send notification to site owner/support inbox
     const response = await fetch("https://api.resend.com/emails", {
@@ -180,11 +166,12 @@ export async function sendContactEmail(params: SendContactParams): Promise<SendE
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: env.CONTACT_FROM_EMAIL,
+        from: dynamicFrom,
         to: [env.CONTACT_TO_EMAIL],
-        reply_to: email.trim(),
-        subject: `[Portofolio] Pesan Baru dari ${safeName}`,
+        reply_to: cleanEmail,
+        subject: emailSubject,
         html: notificationHtml,
+        text: notificationText,
       }),
     });
 
@@ -201,7 +188,7 @@ export async function sendContactEmail(params: SendContactParams): Promise<SendE
     /* Auto-reply visitor confirmation temporarily disabled for security.
        To re-enable, uncomment the block below:
 
-    sendConfirmationToVisitor({ name: safeName, email: email.trim(), safeMessage }).catch((err) => {
+    sendConfirmationToVisitor({ name: safeName, email: cleanEmail, safeMessage }).catch((err) => {
       console.warn("[EmailService] Failed to send confirmation email to visitor:", err);
     });
     */

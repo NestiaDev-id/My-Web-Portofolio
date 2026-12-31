@@ -251,7 +251,6 @@ function HomePage() {
       <button
         onClick={() => goTo("/chat-me")}
         className="md:hidden fixed right-5 bottom-6 z-50 flex items-center gap-2.5 bg-[#e60012] text-white px-4 py-3 rounded-full border-2 border-white shadow-[4px_4px_0px_#000] active:scale-95 transition-all cursor-pointer"
-        aria-label="Chat AI"
       >
         <div className="relative flex items-center justify-center">
           <MessageSquare className="w-5 h-5 fill-white text-white" />

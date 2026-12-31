@@ -91,7 +91,7 @@ function HomePage() {
 
   return (
     <section
-      className="p5-home relative z-[2] flex flex-col justify-between min-h-[calc(100vh-80px)] md:justify-center md:min-h-screen px-[5vw] py-[2vh]"
+      className="p5-home relative z-[2] flex flex-col justify-between min-h-[calc(100vh-80px)] md:justify-center md:min-h-screen px-[5vw] pt-[2vh] pb-0 md:py-[2vh]"
       aria-label="Main menu"
     >
       {/* SFX Audio */}
@@ -166,13 +166,11 @@ function HomePage() {
       <div className="relative z-10 w-full md:bg-transparent -mx-[5vw] px-[5vw] pt-6 pb-20 md:mx-0 md:px-0 md:pt-0 md:pb-0 flex-1 md:flex-initial flex flex-col justify-start">
         {/* Background Hitam Pekat dengan overlay gradient halus */}
         <div
-          className="md:hidden absolute inset-0 -top-5 bg-[#0b0b0d] -z-10"
+          className="md:hidden absolute -top-6 -bottom-32 bg-[#0b0b0d] -z-10"
           style={{
-            transform: "rotate(-2deg)",
-            transformOrigin: "top left",
             width: "130%",
             left: "-15%",
-            height: "calc(100% + 60px)",
+            clipPath: "polygon(0 24px, 100% 0, 100% 100%, 0 100%)",
           }}
         >
           {/* Efek kilau biru tipis di latar belakang dari template keduamu */}
@@ -239,6 +237,14 @@ function HomePage() {
             );
           })}
         </nav>
+
+        {/* Mobile-only static Momoisay mascot */}
+        <div
+          aria-hidden="true"
+          className="md:hidden mt-6 pb-20 flex justify-end pointer-events-none select-none opacity-80"
+        >
+          <Momoisay animated={false} className="rotate-[4deg] scale-75 origin-bottom-right" />
+        </div>
       </div>
 
       {/* AI chat button - mobile only */}

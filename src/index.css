@@ -1255,7 +1255,7 @@ body.p5-sub-active #p5-slash {
   .p5-home {
     justify-content: flex-start;
     min-height: calc(100vh - 1px);
-    padding: 2vh 5vw 8vh;
+    padding: 2vh 5vw 0;
   }
   .p5-home-hero {
     display: flex;

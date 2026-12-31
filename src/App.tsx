@@ -2,8 +2,8 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { MusicPlayerProvider } from "./components/MusicPlayerContext";
 import LoadingPage from "./components/LoadingPage";
+import P5HUD from "./components/P5HUD";
 
-const P5HUD = lazy(() => import("./components/P5HUD"));
 const P5Background = lazy(() => import("./components/P5Background"));
 const P5Cursor = lazy(() => import("./components/P5Cursor"));
 const isFinePointer =
@@ -51,7 +51,6 @@ function App() {
   const location = useLocation();
   const isFullScreenGame = location.pathname === "/game-demo";
   const [fontsReady, setFontsReady] = useState(false);
-  const [shellReady, setShellReady] = useState(false);
   const [routeReady, setRouteReady] = useState(false);
   const [bootFinished, setBootFinished] = useState(false);
 
@@ -70,11 +69,10 @@ function App() {
     };
   }, []);
 
-  // Hitung progres nyata sistem dari 0.20 hingga 1.00
+  // Hitung progres nyata sistem dari 0.45 hingga 1.00 (P5HUD sudah eager)
   const systemProgress =
-    0.2 +
+    0.45 +
     (fontsReady ? 0.25 : 0) +
-    (shellReady ? 0.25 : 0) +
     (routeReady ? 0.3 : 0);
 
   useEffect(() => {
@@ -135,11 +133,8 @@ function App() {
           </>
         )}
         <div id="p5-shell" className="relative z-2 flex min-h-screen flex-col">
-          <Suspense fallback={null}>
-            {!isFullScreenGame && <P5HUD />}
-            <ReadyNotifier onReady={() => setShellReady(true)} />
-          </Suspense>
-          <div className="relative flex-1 overflow-hidden">
+          {!isFullScreenGame && <P5HUD />}
+          <main className="relative flex-1 overflow-hidden">
             <Suspense fallback={<RouteLoading />}>
               <ReadyNotifier onReady={() => setRouteReady(true)} />
               <Routes>
@@ -161,7 +156,7 @@ function App() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
-          </div>
+          </main>
         </div>
       </div>
     </MusicPlayerProvider>

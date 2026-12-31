@@ -162,10 +162,16 @@ const Momoisay: React.FC<MomoisayProps> = ({ text = "", className = "", animated
 
   return (
     <div className={`flex flex-col items-start ${className}`}>
-      <pre className="font-mono text-sm leading-none whitespace-pre text-slate-100 drop-shadow-md">
-        {bubble}
-      </pre>
-      <pre className="font-mono text-[10px] sm:text-xs leading-[1.1] whitespace-pre text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.45)]">
+      {bubble && (
+        <pre className="font-mono text-sm leading-none whitespace-pre text-slate-100 drop-shadow-md">
+          {bubble}
+        </pre>
+      )}
+      <pre
+        className={`font-mono text-[10px] sm:text-xs leading-[1.1] whitespace-pre text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.45)] ${
+          animated ? "min-w-[63ch] min-h-[33em] flex items-end" : ""
+        }`}
+      >
         {currentArt}
       </pre>
     </div>

@@ -1,0 +1,17 @@
+# NestiaDev — Yohanes Christian Devano
+
+> Interactive portfolio of Yohanes Christian Devano, a Full-Stack Software Engineer and AI/ML Enthusiast from Indonesia building web applications, cloud-deployed AI services, and indie browser games.
+
+## Main Pages
+
+- [Home](https://www.nestia.my.id/): Persona 5-inspired interactive portfolio hub.
+- [Projects](https://www.nestia.my.id/projects): Showcase of 12+ projects across Web Development, Machine Learning, Computer Vision, and Game Dev.
+- [About & Skills](https://www.nestia.my.id/about): Technical skills, background, and contact links.
+- [Mini Game](https://www.nestia.my.id/game): Browser-based retro Pellet Town Adventure built with Phaser.
+- [Chat Me](https://www.nestia.my.id/chat-me): AI assistant chat interface and direct contact form.
+
+## Contact & Profiles
+
+- [GitHub](https://github.com/NestiaDev-id): Open-source repositories and project source code.
+- [LinkedIn](https://www.linkedin.com/in/yohanes-christian-devano/): Professional profile and experience.
+- Email: support@nestia.my.id
